@@ -192,9 +192,27 @@
     });
   }
 
-  // Gentle one-time tooltip nudge for floating WhatsApp button
+  // Close menu cleanly when switching viewport/orientation
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth !== lastWidth) {
+      lastWidth = window.innerWidth;
+      if (window.innerWidth > 960 && window.innerHeight > 540) {
+        closeMenu();
+      }
+      handleScroll();
+    }
+  });
+
+  window.addEventListener('orientationchange', () => {
+    closeMenu();
+    setTimeout(handleScroll, 150);
+  });
+
+  // Gentle one-time tooltip nudge for floating WhatsApp button (desktop only)
   const waFloat = document.querySelector('.wa-float');
-  if (waFloat && window.innerWidth > 640) {
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (waFloat && canHover && window.innerWidth > 960 && window.innerHeight > 540) {
     setTimeout(() => {
       waFloat.classList.add('show-tooltip');
       setTimeout(() => waFloat.classList.remove('show-tooltip'), 4500);
